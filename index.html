@@ -1,0 +1,995 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="RUVEX IA - Crie sites profissionais com inteligência artificial.">
+<title>RUVEX IA — Website Builder</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#090909;
+  --panel:#111111;
+  --panel2:#171717;
+  --border:#262626;
+  --text:#f5f5f5;
+  --muted:#888888;
+  --silver:#c5c5c5;
+  --silver2:#eeeeee;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+}
+
+button,textarea,select {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+.app {
+  display:flex;
+  min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width:245px;
+  background:#0c0c0c;
+  border-right:1px solid var(--border);
+  padding:26px 17px;
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:10;
+}
+
+.logo {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:5px 8px 35px;
+}
+
+.logo-icon {
+  width:39px;
+  height:39px;
+  border:1px solid #777;
+  background:linear-gradient(145deg,#333,#111);
+  border-radius:11px;
+  display:grid;
+  place-items:center;
+  font-family:'Space Grotesk';
+  font-size:23px;
+  font-weight:700;
+}
+
+.logo-name {
+  font-family:'Space Grotesk';
+  font-size:21px;
+  font-weight:700;
+  letter-spacing:-1px;
+}
+
+.logo-name span {
+  color:var(--silver);
+}
+
+.menu-label {
+  color:#666;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.6px;
+  padding:10px 12px;
+}
+
+.nav {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+
+.nav button {
+  border:0;
+  background:transparent;
+  color:#999;
+  padding:12px;
+  border-radius:9px;
+  text-align:left;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  font-size:13px;
+  transition:.2s;
+}
+
+.nav button:hover,
+.nav button.active {
+  background:#202020;
+  color:white;
+}
+
+.nav .symbol {
+  width:19px;
+  text-align:center;
+  font-size:16px;
+}
+
+.sidebar-bottom {
+  margin-top:auto;
+}
+
+.plan {
+  background:#151515;
+  border:1px solid var(--border);
+  padding:15px;
+  border-radius:12px;
+}
+
+.plan strong {
+  font-size:12px;
+}
+
+.plan p {
+  font-size:11px;
+  color:#888;
+  margin-top:7px;
+  line-height:1.5;
+}
+
+/* MAIN */
+
+.main {
+  margin-left:245px;
+  width:calc(100% - 245px);
+  min-width:0;
+}
+
+.topbar {
+  height:72px;
+  padding:0 38px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.top-title {
+  font-size:13px;
+  color:#aaa;
+}
+
+.top-right {
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.status {
+  font-size:11px;
+  color:#aaa;
+  border:1px solid #303030;
+  border-radius:20px;
+  padding:7px 11px;
+}
+
+.avatar {
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#555,#171717);
+  border:1px solid #555;
+  display:grid;
+  place-items:center;
+  font-size:12px;
+}
+
+.content {
+  max-width:1200px;
+  padding:48px 38px;
+  margin:auto;
+}
+
+/* HERO */
+
+.hero {
+  text-align:center;
+  padding:38px 10px 35px;
+}
+
+.eyebrow {
+  color:#aaa;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  margin-bottom:19px;
+}
+
+.hero h1 {
+  font-family:'Space Grotesk';
+  font-size:clamp(34px,5vw,57px);
+  letter-spacing:-2.7px;
+  line-height:1.08;
+  max-width:800px;
+  margin:auto;
+}
+
+.hero h1 span {
+  background:linear-gradient(100deg,#777,#fff,#999);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero p {
+  color:#888;
+  font-size:14px;
+  margin-top:18px;
+}
+
+/* GENERATOR */
+
+.generator {
+  max-width:820px;
+  margin:28px auto 0;
+  background:linear-gradient(145deg,#171717,#101010);
+  border:1px solid #343434;
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 20px 70px #0008;
+  transition:.25s;
+}
+
+.generator:focus-within {
+  border-color:#777;
+  box-shadow:0 15px 70px #aaa1;
+}
+
+.generator textarea {
+  width:100%;
+  min-height:125px;
+  resize:vertical;
+  background:transparent;
+  border:0;
+  outline:0;
+  color:white;
+  font-size:14px;
+  line-height:1.7;
+}
+
+.generator textarea::placeholder {
+  color:#777;
+}
+
+.generator-bottom {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  border-top:1px solid #292929;
+  padding-top:15px;
+}
+
+.generator-options {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+}
+
+.generator select {
+  background:#202020;
+  color:#bbb;
+  border:1px solid #333;
+  padding:10px;
+  border-radius:8px;
+  outline:0;
+  font-size:11px;
+}
+
+.primary {
+  background:linear-gradient(120deg,#eee,#aaa);
+  color:#080808;
+  border:0;
+  padding:12px 19px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:700;
+  transition:.25s;
+}
+
+.primary:hover {
+  transform:translateY(-2px);
+  box-shadow:0 5px 25px #aaa4;
+}
+
+.primary:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.hint {
+  color:#666;
+  text-align:center;
+  font-size:10px;
+  margin-top:13px;
+}
+
+/* SECTION */
+
+.section {
+  margin-top:62px;
+}
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+  gap:10px;
+}
+
+.section-heading h2 {
+  font-family:'Space Grotesk';
+  font-size:19px;
+}
+
+.section-heading span {
+  color:#777;
+  font-size:11px;
+}
+
+.projects {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:17px;
+}
+
+.project-card {
+  background:#121212;
+  border:1px solid #292929;
+  border-radius:13px;
+  overflow:hidden;
+  transition:.25s;
+}
+
+.project-card:hover {
+  transform:translateY(-4px);
+  border-color:#555;
+}
+
+.project-preview {
+  height:145px;
+  display:grid;
+  place-items:center;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 100%,#555 0%,#252525 35%,#101010 75%);
+}
+
+.project-preview.light {
+  background:linear-gradient(140deg,#ddd,#888,#333);
+}
+
+.project-preview.food {
+  background:
+    radial-gradient(ellipse at center,#55412d,#201811 60%,#0c0c0c);
+}
+
+.preview-word {
+  font-family:'Space Grotesk';
+  font-size:26px;
+  font-weight:700;
+  letter-spacing:3px;
+  text-shadow:0 3px 20px #000;
+}
+
+.preview-caption {
+  position:absolute;
+  bottom:13px;
+  font-size:9px;
+  letter-spacing:2px;
+  color:#ddd;
+}
+
+.project-info {
+  padding:14px;
+}
+
+.project-info h3 {
+  font-size:13px;
+  font-weight:600;
+}
+
+.project-info p {
+  font-size:10px;
+  color:#777;
+  margin-top:7px;
+}
+
+.project-action {
+  width:100%;
+  background:#202020;
+  border:1px solid #333;
+  color:#ddd;
+  border-radius:7px;
+  padding:9px;
+  margin-top:13px;
+  font-size:11px;
+}
+
+.project-action:hover {
+  background:#333;
+}
+
+/* FEATURES */
+
+.features {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+}
+
+.feature {
+  background:#111;
+  border:1px solid #282828;
+  border-radius:12px;
+  padding:19px;
+}
+
+.feature-icon {
+  font-size:20px;
+  margin-bottom:14px;
+}
+
+.feature h3 {
+  font-size:13px;
+  margin-bottom:7px;
+}
+
+.feature p {
+  color:#858585;
+  font-size:11px;
+  line-height:1.7;
+}
+
+/* PAGES */
+
+.page {
+  display:none;
+}
+
+.page.active {
+  display:block;
+}
+
+.empty {
+  text-align:center;
+  padding:60px 20px;
+  border:1px dashed #333;
+  border-radius:13px;
+  color:#888;
+}
+
+.empty strong {
+  display:block;
+  color:#ddd;
+  margin-bottom:9px;
+}
+
+/* MOBILE */
+
+.mobile-menu {
+  display:none;
+  background:transparent;
+  color:white;
+  border:0;
+  font-size:23px;
+}
+
+@media(max-width:850px) {
+  .sidebar {
+    width:220px;
+    transform:translateX(-100%);
+    transition:.25s;
+  }
+
+  .sidebar.open {
+    transform:translateX(0);
+    box-shadow:20px 0 60px #000b;
+  }
+
+  .main {
+    margin-left:0;
+    width:100%;
+  }
+
+  .mobile-menu {
+    display:block;
+  }
+
+  .topbar {
+    padding:0 17px;
+    height:62px;
+  }
+
+  .content {
+    padding:30px 18px;
+  }
+
+  .projects {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:520px) {
+  .hero {
+    padding-top:25px;
+  }
+
+  .hero h1 {
+    font-size:36px;
+    letter-spacing:-1.8px;
+  }
+
+  .hero p {
+    font-size:12px;
+    line-height:1.7;
+  }
+
+  .generator {
+    padding:15px;
+    margin-top:23px;
+  }
+
+  .generator-bottom {
+    align-items:stretch;
+    flex-direction:column;
+  }
+
+  .generator-options,
+  .generator-options select,
+  .generator-bottom .primary {
+    width:100%;
+  }
+
+  .projects {
+    grid-template-columns:1fr;
+  }
+
+  .project-preview {
+    height:175px;
+  }
+
+  .features {
+    grid-template-columns:1fr;
+  }
+
+  .section {
+    margin-top:45px;
+  }
+
+  .status {
+    display:none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="logo">
+    <div class="logo-icon">R</div>
+    <div class="logo-name">RUVEX<span> IA</span></div>
+  </div>
+
+  <div class="menu-label">PLATAFORMA</div>
+
+  <nav class="nav">
+    <button class="active" data-page="home">
+      <span class="symbol">⌂</span> Início
+    </button>
+    <button data-page="projects">
+      <span class="symbol">▦</span> Meus projetos
+    </button>
+    <button data-page="editor">
+      <span class="symbol">✎</span> Editor visual
+    </button>
+    <button data-page="templates">
+      <span class="symbol">▧</span> Modelos
+    </button>
+  </nav>
+
+  <div class="menu-label" style="margin-top:30px">PREFERÊNCIAS</div>
+
+  <nav class="nav">
+    <button data-page="settings">
+      <span class="symbol">⚙</span> Configurações
+    </button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="plan">
+      <strong>RUVEX IA · BETA</strong>
+      <p>Seu espaço de criação profissional.</p>
+    </div>
+  </div>
+
+</aside>
+
+<!-- MAIN -->
+
+<main class="main">
+
+  <header class="topbar">
+    <div class="top-right">
+      <button class="mobile-menu" id="menuToggle">☰</button>
+      <span class="top-title" id="pageTitle">Painel de criação</span>
+    </div>
+
+    <div class="top-right">
+      <span class="status">● Ambiente de desenvolvimento</span>
+      <div class="avatar">R</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- HOME -->
+
+    <section class="page active" id="home">
+
+      <div class="hero">
+        <div class="eyebrow">✦ INTELLIGENT WEBSITE BUILDER</div>
+
+        <h1>
+          Transforme suas ideias em
+          <span>sites extraordinários.</span>
+        </h1>
+
+        <p>
+          Descreva sua ideia. A RUVEX IA será sua parceira na criação.
+        </p>
+
+        <div class="generator">
+
+          <textarea
+            id="prompt"
+            placeholder="Descreva o site que você deseja criar... Ex: Crie um site premium para uma hamburgueria, com animações cinematográficas, cardápio interativo e pedidos pelo WhatsApp."
+          ></textarea>
+
+          <div class="generator-bottom">
+
+            <div class="generator-options">
+              <select id="category">
+                <option value="Restaurante">Restaurante</option>
+                <option value="Hamburgueria">Hamburgueria</option>
+                <option value="Pet shop">Pet shop</option>
+                <option value="Loja virtual">Loja virtual</option>
+                <option value="Turismo">Turismo</option>
+                <option value="Institucional">Institucional</option>
+                <option value="Outro">Outro segmento</option>
+              </select>
+
+              <select id="style">
+                <option value="Premium">Premium</option>
+                <option value="Minimalista">Minimalista</option>
+                <option value="Cinematográfico">Cinematográfico</option>
+                <option value="Moderno">Moderno</option>
+              </select>
+            </div>
+
+            <button class="primary" id="createBtn">
+              ✦ Preparar projeto
+            </button>
+
+          </div>
+
+          <div class="hint">
+            A geração por IA será conectada em uma próxima etapa.
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+
+      <div class="section">
+
+        <div class="section-heading">
+          <h2>Projetos de demonstração</h2>
+          <span>Explore a plataforma</span>
+        </div>
+
+        <div class="projects">
+
+          <article class="project-card">
+            <div class="project-preview food">
+              <div class="preview-word">NOIR</div>
+              <div class="preview-caption">BURGER EXPERIENCE</div>
+            </div>
+            <div class="project-info">
+              <h3>Restaurante Premium</h3>
+              <p>Modelo · Gastronomia</p>
+              <button class="project-action">Explorar modelo</button>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview">
+              <div class="preview-word">ELITE</div>
+              <div class="preview-caption">PET EXPERIENCE</div>
+            </div>
+            <div class="project-info">
+              <h3>Pet Shop Moderno</h3>
+              <p>Modelo · Serviços</p>
+              <button class="project-action">Explorar modelo</button>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview light">
+              <div class="preview-word">STUDIO</div>
+              <div class="preview-caption">FASHION DESIGN</div>
+            </div>
+            <div class="project-info">
+              <h3>Loja de Moda</h3>
+              <p>Modelo · Comércio</p>
+              <button class="project-action">Explorar modelo</button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- FEATURES -->
+
+      <div class="section">
+
+        <div class="section-heading">
+          <h2>O poder da RUVEX IA</h2>
+          <span>Nossa visão</span>
+        </div>
+
+        <div class="features">
+
+          <div class="feature">
+            <div class="feature-icon">✦</div>
+            <h3>Criação inteligente</h3>
+            <p>Transforme descrições em projetos completos através de inteligência artificial.</p>
+          </div>
+
+          <div class="feature">
+            <div class="feature-icon">◈</div>
+            <h3>Editor visual</h3>
+            <p>Personalize textos, imagens, cores e elementos sem precisar programar.</p>
+          </div>
+
+          <div class="feature">
+            <div class="feature-icon">▣</div>
+            <h3>Experiências profissionais</h3>
+            <p>Crie sites responsivos com animações, efeitos e componentes modernos.</p>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- PROJECTS PAGE -->
+
+    <section class="page" id="projects">
+      <div class="section-heading">
+        <h2>Meus projetos</h2>
+        <span id="projectCount">0 projetos criados</span>
+      </div>
+
+      <div id="projectList" class="empty">
+        <strong>Nenhum projeto criado ainda.</strong>
+        Seus projetos aparecerão aqui.
+      </div>
+    </section>
+
+    <!-- EDITOR PAGE -->
+
+    <section class="page" id="editor">
+      <div class="section-heading">
+        <h2>Editor visual</h2>
+        <span>Em desenvolvimento</span>
+      </div>
+
+      <div class="empty">
+        <strong>Seu espaço de edição está chegando.</strong>
+        Aqui você poderá selecionar elementos, alterar imagens,
+        modificar cores, textos, fontes e seções sem consumir tokens.
+      </div>
+    </section>
+
+    <!-- TEMPLATES PAGE -->
+
+    <section class="page" id="templates">
+      <div class="section-heading">
+        <h2>Biblioteca de modelos</h2>
+        <span>Modelos iniciais</span>
+      </div>
+
+      <div class="empty">
+        <strong>Biblioteca RUVEX</strong>
+        Em breve teremos modelos profissionais para diversos segmentos.
+      </div>
+    </section>
+
+    <!-- SETTINGS PAGE -->
+
+    <section class="page" id="settings">
+      <div class="section-heading">
+        <h2>Configurações</h2>
+      </div>
+
+      <div class="empty">
+        <strong>Configurações da plataforma</strong>
+        Personalização e preferências estarão disponíveis aqui.
+      </div>
+    </section>
+
+  </div>
+</main>
+</div>
+
+<script>
+const pages = document.querySelectorAll('.page');
+const navButtons = document.querySelectorAll('[data-page]');
+const pageTitle = document.getElementById('pageTitle');
+const sidebar = document.getElementById('sidebar');
+
+const titles = {
+  home:'Painel de criação',
+  projects:'Meus projetos',
+  editor:'Editor visual',
+  templates:'Biblioteca de modelos',
+  settings:'Configurações'
+};
+
+function navigate(page) {
+  pages.forEach(p => p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+
+  navButtons.forEach(b => {
+    b.classList.toggle('active', b.dataset.page === page);
+  });
+
+  pageTitle.textContent = titles[page];
+  sidebar.classList.remove('open');
+}
+
+navButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    navigate(button.dataset.page);
+  });
+});
+
+document.getElementById('menuToggle').addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+});
+
+// PROJETOS LOCAIS DE DEMONSTRAÇÃO
+
+let projects = [];
+
+const promptInput = document.getElementById('prompt');
+const createBtn = document.getElementById('createBtn');
+
+createBtn.addEventListener('click', () => {
+  const description = promptInput.value.trim();
+
+  if (!description) {
+    alert('Descreva o site que deseja criar primeiro.');
+    promptInput.focus();
+    return;
+  }
+
+  const project = {
+    name: document.getElementById('category').value,
+    style: document.getElementById('style').value,
+    description: description,
+    date: new Date().toLocaleDateString('pt-BR')
+  };
+
+  projects.push(project);
+  renderProjects();
+
+  alert(
+    'Projeto de demonstração registrado! ' +
+    'O motor de geração por IA será integrado na próxima etapa.'
+  );
+
+  promptInput.value = '';
+  navigate('projects');
+});
+
+function renderProjects() {
+  const list = document.getElementById('projectList');
+  const count = document.getElementById('projectCount');
+
+  count.textContent = projects.length +
+    (projects.length === 1 ? ' projeto criado' : ' projetos criados');
+
+  if (projects.length === 0) {
+    list.className = 'empty';
+    list.innerHTML =
+      '<strong>Nenhum projeto criado ainda.</strong>' +
+      'Seus projetos aparecerão aqui.';
+    return;
+  }
+
+  list.className = 'projects';
+  list.innerHTML = '';
+
+  projects.forEach((project, index) => {
+    const card = document.createElement('article');
+    card.className = 'project-card';
+
+    const preview = document.createElement('div');
+    preview.className = 'project-preview';
+
+    const word = document.createElement('div');
+    word.className = 'preview-word';
+    word.textContent = 'RUVEX';
+
+    preview.appendChild(word);
+
+    const info = document.createElement('div');
+    info.className = 'project-info';
+
+    const heading = document.createElement('h3');
+    heading.textContent = project.name;
+
+    const details = document.createElement('p');
+    details.textContent = project.style + ' · ' + project.date;
+
+    const description = document.createElement('p');
+    description.textContent = project.description;
+
+    info.append(heading, details, description);
+    card.append(preview, info);
+    list.appendChild(card);
+  });
+}
+
+// MODELOS DE DEMONSTRAÇÃO
+
+document.querySelectorAll('.project-action').forEach(button => {
+  button.addEventListener('click', () => {
+    alert('A biblioteca de modelos será implementada na próxima etapa.');
+  });
+});
+</script>
+
+</body>
+  </html>
+  
