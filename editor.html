@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUVEX IA — Editor Visual</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.top{height:62px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 17px;gap:10px}
+.logo{font-size:20px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#aaa}
+.actions{display:flex;gap:8px}
+.btn{background:#222;color:#ddd;border:1px solid #444;padding:9px 12px;border-radius:7px;font-size:11px}
+.btn.primary{background:#ddd;color:#080808;border:0;font-weight:bold}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr) 235px;height:calc(100vh - 62px)}
+.panel{background:#111;padding:17px 13px;overflow:auto}
+.left{border-right:1px solid #292929}
+.right{border-left:1px solid #292929}
+.heading{font-size:10px;letter-spacing:1.5px;color:#888;margin:8px 0 15px}
+.tool{width:100%;background:#191919;border:1px solid #303030;color:#ddd;padding:12px;border-radius:7px;text-align:left;margin-bottom:8px;font-size:12px}
+.tool:hover{background:#292929}
+.canvas-area{background:#080808;padding:22px;overflow:auto}
+.canvas-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:8px}
+.canvas-top span{font-size:11px;color:#888}
+.canvas{background:white;color:#171717;max-width:1100px;min-height:700px;margin:auto;box-shadow:0 10px 50px #000;overflow:hidden;transition:.2s}
+.canvas.mobile{max-width:390px}
+.site-nav{height:65px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
+.site-brand{font-weight:900;font-size:18px;letter-spacing:2px}
+.site-links{font-size:11px;display:flex;gap:20px;color:#555}
+.site-hero{min-height:340px;padding:65px 8%;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(110deg,#171717,#484848);color:white}
+.site-hero h1{font-size:clamp(30px,5vw,58px);max-width:650px;margin:0 0 17px;line-height:1.08}
+.site-hero p{color:#ddd;max-width:450px;line-height:1.7;font-size:14px}
+.site-button{background:#eee;color:#111;border:0;padding:13px 19px;border-radius:4px;margin-top:13px;width:max-content;font-size:11px;font-weight:bold}
+.site-section{padding:42px 8%;text-align:center}
+.site-section h2{font-size:26px;margin:0 0 12px}
+.site-section p{color:#777;font-size:13px}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:25px}
+.product{background:#f3f3f3;padding:35px 10px;border-radius:5px;font-size:12px;font-weight:bold}
+.editable{outline:2px solid transparent;outline-offset:3px;cursor:pointer}
+.editable:hover{outline:1px dashed #999}
+.editable.selected{outline:2px solid #888;outline-offset:3px}
+.field{margin-bottom:16px}
+.field label{display:block;color:#aaa;font-size:11px;margin-bottom:7px}
+.field input,.field select{width:100%;background:#202020;border:1px solid #3a3a3a;border-radius:6px;color:#eee;padding:10px;font-size:12px}
+.field input[type=color]{height:38px;padding:3px}
+.help{color:#777;font-size:10px;line-height:1.6;margin-top:10px}
+.empty{font-size:12px;color:#777;line-height:1.6}
+@media(max-width:760px){
+ .layout{grid-template-columns:65px minmax(0,1fr);height:calc(100vh - 62px)}
+ .left{padding:12px 7px}
+ .left .heading,.tool span{display:none}
+ .tool{text-align:center;padding:13px 3px;font-size:17px}
+ .right{position:fixed;right:0;top:62px;bottom:0;width:225px;z-index:5;box-shadow:-10px 0 30px #0008}
+ .canvas-area{padding:12px 5px}
+ .site-links{display:none}
+ .products{grid-template-columns:1fr}
+ .actions .btn{padding:8px;font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="logo">RUVEX<span> IA</span></div>
+ <div class="actions">
+  <button class="btn" onclick="toggleMobile()">▣ Mobile</button>
+  <button class="btn" onclick="preview()">Visualizar</button>
+  <button class="btn primary" onclick="save()">Salvar projeto</button>
+ </div>
+</header>
+
+<div class="layout">
+
+<aside class="panel left">
+ <div class="heading">ADICIONAR ELEMENTOS</div>
+ <button class="tool" onclick="addSection('title')">T <span>Adicionar título</span></button>
+ <button class="tool" onclick="addSection('text')">¶ <span>Adicionar texto</span></button>
+ <button class="tool" onclick="addSection('button')">▣ <span>Adicionar botão</span></button>
+ <button class="tool" onclick="addSection('image')">▧ <span>Adicionar imagem</span></button>
+ <button class="tool" onclick="addSection('section')">▤ <span>Adicionar seção</span></button>
+ <button class="tool" onclick="addSection('products')">▦ <span>Adicionar produtos</span></button>
+ <div class="heading" style="margin-top:25px">DICAS</div>
+ <p class="help">Selecione qualquer elemento do site para modificar suas propriedades.</p>
+</aside>
+
+<main class="canvas-area">
+ <div class="canvas-top">
+  <span>PRÉ-VISUALIZAÇÃO DO SITE</span>
+  <span id="mode">DESKTOP</span>
+ </div>
+
+ <div class="canvas" id="canvas">
+  <nav class="site-nav">
+   <div class="site-brand editable" data-name="Marca">RUVEX STUDIO</div>
+   <div class="site-links">INÍCIO　 SOBRE　 SERVIÇOS　 CONTATO</div>
+  </nav>
+
+  <section class="site-hero">
+   <h1 class="editable" data-name="Título principal">Crie experiências digitais extraordinárias.</h1>
+   <p class="editable" data-name="Descrição">Transforme suas ideias em projetos modernos, elegantes e inesquecíveis.</p>
+   <button class="site-button editable" data-name="Botão principal">CONHEÇA NOSSO TRABALHO</button>
+  </section>
+
+  <section class="site-section">
+   <h2 class="editable" data-name="Título da seção">Criatividade sem limites.</h2>
+   <p class="editable" data-name="Texto da seção">Design, tecnologia e inovação em um só lugar.</p>
+   <div class="products">
+    <div class="product editable" data-name="Produto 1">DESIGN</div>
+    <div class="product editable" data-name="Produto 2">TECNOLOGIA</div>
+    <div class="product editable" data-name="Produto 3">INOVAÇÃO</div>
+   </div>
+  </section>
+ </div>
+</main>
+
+<aside class="panel right">
+ <div class="heading">PROPRIEDADES DO ELEMENTO</div>
+ <div id="properties">
+  <p class="empty">Selecione um elemento no site para editar suas propriedades.</p>
+ </div>
+</aside>
+
+</div>
+
+<script>
+const canvas=document.getElementById('canvas');
+const properties=document.getElementById('properties');
+let selected=null;
+let mobile=false;
+let isPreview=false;
+
+function selectElement(el){
+ if(isPreview)return;
+ if(selected)selected.classList.remove('selected');
+ selected=el;
+ selected.classList.add('selected');
+
+ const computed=getComputedStyle(el);
+ const isImage=el.tagName==='IMG';
+ const isButton=el.tagName==='BUTTON';
+
+ properties.innerHTML=`
+ <div class="field">
+ <label>Elemento selecionado</label>
+ <input value="${el.dataset.name||el.tagName}" disabled>
+ </div>
+ <div class="field">
+ <label>Texto / conteúdo</label>
+ <input id="editText" value="">
+ </div>
+ <div class="field">
+ <label>Cor do texto</label>
+ <input type="color" id="editColor" value="#888888">
+ </div>
+ <div class="field">
+ <label>Cor de fundo</label>
+ <input type="color" id="editBg" value="#ffffff">
+ </div>
+ <div class="field">
+ <label>Tamanho da fonte</label>
+ <input type="number" id="editSize" min="8" max="100" value="18">
+ </div>
+ ${isImage?'<div class="field"><label>Endereço da imagem</label><input id="editImage" placeholder="https://..."></div>':''}
+ <button class="tool" onclick="removeElement()">✕ <span>Excluir elemento</span></button>
+ <p class="help">As alterações são locais e não consomem tokens.</p>
+ `;
+
+ const textInput=document.getElementById('editText');
+ textInput.value=el.innerText||'';
+ document.getElementById('editColor').value=toHex(computed.color);
+ document.getElementById('editBg').value=toHex(computed.backgroundColor);
+ document.getElementById('editSize').value=parseInt(computed.fontSize)||18;
+
+ textInput.addEventListener('input',()=>{el.innerText=textInput.value});
+ document.getElementById('editColor').addEventListener('input',e=>el.style.color=e.target.value);
+ document.getElementById('editBg').addEventListener('input',e=>el.style.backgroundColor=e.target.value);
+ document.getElementById('editSize').addEventListener('input',e=>el.style.fontSize=e.target.value+'px');
+
+ if(isImage){
+  document.getElementById('editImage').value=el.src;
+  document.getElementById('editImage').addEventListener('change',e=>el.src=e.target.value);
+ }
+}
+
+function toHex(color){
+ const values=color.match(/\d+/g);
+ if(!values||values.length<3)return '#ffffff';
+ return '#'+values.slice(0,3).map(v=>Number(v).toString(16).padStart(2,'0')).join('');
+}
+
+canvas.addEventListener('click',e=>{
+ if(isPreview)return;
+ const el=e.target.closest('.editable');
+ if(el&&canvas.contains(el)){
+  e.stopPropagation();
+  selectElement(el);
+ }
+});
+
+function addSection(type){
+ const section=document.createElement('div');
+ section.className='editable';
+ section.dataset.name='Novo elemento';
+ section.style.padding='25px';
+ section.style.margin='12px';
+ section.style.background='#eeeeee';
+ section.style.color='#222';
+ section.style.textAlign='center';
+
+ if(type==='title'){
+  section.innerHTML='<h2>Novo título</h2>';
+  section.dataset.name='Novo título';
+ }else if(type==='text'){
+  section.innerHTML='<p>Escreva seu texto aqui.</p>';
+  section.dataset.name='Novo texto';
+ }else if(type==='button'){
+  section.innerHTML='<button style="padding:12px 20px">Novo botão</button>';
+  section.dataset.name='Novo botão';
+ }else if(type==='image'){
+  section.innerHTML='<img src="https://placehold.co/800x350/333333/ffffff?text=Sua+Imagem" alt="Imagem do projeto" style="max-width:100%">';
+  section.dataset.name='Imagem';
+ }else if(type==='section'){
+  section.innerHTML='<h2>Nova seção</h2><p>Adicione conteúdo à sua página.</p>';
+  section.dataset.name='Nova seção';
+ }else if(type==='products'){
+  section.innerHTML='<h2>Nossos produtos</h2><p>Produto 1　 ·　 Produto 2　 ·　 Produto 3</p>';
+  section.dataset.name='Produtos';
+ }
+
+ canvas.appendChild(section);
+ selectElement(section);
+}
+
+function removeElement(){
+ if(!selected)return;
+ selected.remove();
+ selected=null;
+ properties.innerHTML='<p class="empty">Elemento removido. Selecione outro elemento.</p>';
+}
+
+function toggleMobile(){
+ mobile=!mobile;
+ canvas.classList.toggle('mobile',mobile);
+ document.getElementById('mode').textContent=mobile?'MOBILE':'DESKTOP';
+}
+
+function preview(){
+ isPreview=!isPreview;
+ document.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));
+ document.querySelectorAll('.editable').forEach(el=>{
+  el.style.outline='none';
+ });
+ document.querySelectorAll('.left,.right').forEach(el=>{
+  el.style.display=isPreview?'none':'block';
+ });
+ document.querySelector('.layout').style.gridTemplateColumns=isPreview?'1fr':'';
+ document.getElementById('mode').textContent=isPreview?'MODO VISUALIZAÇÃO':(mobile?'MOBILE':'DESKTOP');
+ if(!isPreview){
+  document.querySelectorAll('.editable').forEach(el=>el.style.outline='');
+ }
+}
+
+function save(){
+ try{
+  const data={
+   html:canvas.innerHTML,
+   mobile:mobile
+  };
+  localStorage.setItem('ruvex-editor-project',JSON.stringify(data));
+  alert('Projeto salvo neste navegador com sucesso!');
+ }catch(e){
+  alert('Não foi possível salvar o projeto.');
+ }
+}
+
+function load(){
+ try{
+  const data=JSON.parse(localStorage.getItem('ruvex-editor-project'));
+  if(data&&data.html){
+   canvas.innerHTML=data.html;
+   mobile=!!data.mobile;
+   canvas.classList.toggle('mobile',mobile);
+  }
+ }catch(e){}
+}
+
+load();
+</script>
+</body>
+  </html>
+  
