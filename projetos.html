@@ -1,1 +1,251 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUVEX IA — Meus projetos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.top{height:68px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 6%;gap:12px}
+.logo{font-size:22px;font-weight:900;letter-spacing:-1px}
+.logo span{color:#999}
+.top a{color:#aaa;text-decoration:none;font-size:12px}
+.container{max-width:1100px;margin:auto;padding:45px 22px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:35px}
+.eyebrow{color:#888;font-size:10px;letter-spacing:2px}
+h1{font-size:32px;margin:10px 0}
+.subtitle{color:#888;font-size:13px;line-height:1.6}
+.primary{background:#eee;color:#080808;border:0;border-radius:7px;padding:13px 17px;font-size:12px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:#121212;border:1px solid #292929;border-radius:12px;overflow:hidden}
+.preview{height:155px;background:linear-gradient(135deg,#242424,#080808);display:flex;align-items:center;justify-content:center;color:#aaa;font-size:27px;font-weight:900;letter-spacing:3px}
+.info{padding:17px}
+.name{font-size:15px;font-weight:bold;margin-bottom:8px;word-break:break-word}
+.date{font-size:11px;color:#777;margin-bottom:17px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:#222;color:#ddd;border:1px solid #393939;border-radius:6px;padding:9px 11px;font-size:11px}
+.btn:hover{background:#333}
+.btn.delete{color:#e69b9b}
+.empty{border:1px dashed #393939;border-radius:12px;padding:45px 20px;text-align:center;color:#888;grid-column:1/-1}
+.empty strong{display:block;color:#eee;font-size:17px;margin-bottom:10px}
+.footer{color:#555;text-align:center;font-size:10px;margin-top:45px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal.open{display:flex}
+.dialog{background:#151515;border:1px solid #383838;border-radius:12px;padding:24px;width:100%;max-width:390px}
+.dialog h2{font-size:19px;margin:0 0 18px}
+.dialog input{width:100%;padding:13px;background:#090909;border:1px solid #444;border-radius:7px;color:white;margin-bottom:15px}
+.dialog-actions{display:flex;gap:9px;justify-content:flex-end}
+@media(max-width:760px){
+ .container{padding:32px 16px}
+ .header{align-items:flex-start;flex-direction:column}
+ h1{font-size:27px}
+ .grid{grid-template-columns:1fr}
+ .preview{height:135px}
+ .top{padding:0 17px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="logo">RUVEX<span> IA</span></div>
+ <a href="index.html">← Voltar ao início</a>
+</header>
+
+<main class="container">
+ <div class="header">
+  <div>
+   <div class="eyebrow">WORKSPACE / PROJETOS</div>
+   <h1>Meus projetos</h1>
+   <div class="subtitle">Organize, edite e gerencie seus projetos em um só lugar.</div>
+  </div>
+  <button class="primary" onclick="createProject()">＋ Novo projeto</button>
+ </div>
+
+ <section class="grid" id="projectGrid"></section>
+
+ <div class="footer">RUVEX IA © 2026 — CRIATIVIDADE SEM LIMITES</div>
+</main>
+
+<div class="modal" id="modal">
+ <div class="dialog">
+  <h2 id="modalTitle">Renomear projeto</h2>
+  <input id="projectName" maxlength="60" placeholder="Nome do projeto">
+  <div class="dialog-actions">
+   <button class="btn" onclick="closeModal()">Cancelar</button>
+   <button class="primary" onclick="confirmRename()">Salvar</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const STORAGE_KEY='ruvex-projects-list';
+const LEGACY_KEY='ruvex-editor-project';
+const ACTIVE_KEY='ruvex-active-project';
+
+let projects=[];
+let renameId=null;
+
+function readProjects(){
+ try{
+  const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  projects=Array.isArray(data)?data:[];
+ }catch(e){projects=[]}
+}
+
+function writeProjects(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(projects));
+}
+
+function syncCurrentProject(){
+ const activeId=localStorage.getItem(ACTIVE_KEY);
+ if(!activeId)return;
+
+ const current=projects.find(p=>p.id===activeId);
+ if(!current)return;
+
+ try{
+  const editorData=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');
+  if(editorData&&editorData.html){
+   current.html=editorData.html;
+   current.mobile=!!editorData.mobile;
+   current.updatedAt=new Date().toISOString();
+   writeProjects();
+  }
+ }catch(e){}
+}
+
+function createProject(){
+ const name=prompt('Qual será o nome do seu novo projeto?');
+ if(!name||!name.trim())return;
+
+ let oldData=null;
+ try{
+  oldData=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');
+ }catch(e){}
+
+ const id='project-'+Date.now();
+
+ const project={
+  id,
+  name:name.trim(),
+  html:oldData&&oldData.html?oldData.html:
+   '<nav style="padding:25px 8%;font-weight:bold">MINHA MARCA</nav><section style="padding:70px 8%;background:#222;color:white"><h1>Meu novo projeto</h1><p>Comece a construir sua experiência digital.</p></section>',
+  mobile:oldData?!!oldData.mobile:false,
+  createdAt:new Date().toISOString(),
+  updatedAt:new Date().toISOString()
+ };
+
+ projects.unshift(project);
+ writeProjects();
+ openProject(id);
+}
+
+function openProject(id){
+ const project=projects.find(p=>p.id===id);
+ if(!project)return;
+
+ localStorage.setItem(LEGACY_KEY,JSON.stringify({
+  html:project.html,
+  mobile:!!project.mobile
+ }));
+
+ localStorage.setItem(ACTIVE_KEY,id);
+ location.href='editor.html';
+}
+
+function renameProject(id){
+ const project=projects.find(p=>p.id===id);
+ if(!project)return;
+ renameId=id;
+ document.getElementById('projectName').value=project.name;
+ document.getElementById('modal').classList.add('open');
+ document.getElementById('projectName').focus();
+}
+
+function confirmRename(){
+ const name=document.getElementById('projectName').value.trim();
+ if(!name)return alert('Digite um nome para o projeto.');
+
+ const project=projects.find(p=>p.id===renameId);
+ if(project){
+  project.name=name;
+  project.updatedAt=new Date().toISOString();
+  writeProjects();
+  renderProjects();
+ }
+ closeModal();
+}
+
+function closeModal(){
+ document.getElementById('modal').classList.remove('open');
+ renameId=null;
+}
+
+function deleteProject(id){
+ const project=projects.find(p=>p.id===id);
+ if(!project)return;
+
+ if(!confirm('Deseja realmente excluir "'+project.name+'"? Esta ação não pode ser desfeita.'))return;
+
+ projects=projects.filter(p=>p.id!==id);
+
+ if(localStorage.getItem(ACTIVE_KEY)===id){
+  localStorage.removeItem(ACTIVE_KEY);
+ }
+
+ writeProjects();
+ renderProjects();
+}
+
+function formatDate(date){
+ if(!date)return 'Data não disponível';
+ return new Date(date).toLocaleDateString('pt-BR');
+}
+
+function renderProjects(){
+ const grid=document.getElementById('projectGrid');
+
+ if(!projects.length){
+  grid.innerHTML=`
+   <div class="empty">
+    <strong>Nenhum projeto por enquanto</strong>
+    Seus projetos aparecerão aqui quando você criar o primeiro.
+    <br><br>
+    <button class="primary" onclick="createProject()">Criar meu primeiro projeto</button>
+   </div>`;
+  return;
+ }
+
+ grid.innerHTML=projects.map(p=>`
+  <article class="card">
+   <div class="preview">RUVEX</div>
+   <div class="info">
+    <div class="name">${escapeHTML(p.name)}</div>
+    <div class="date">Última atualização: ${formatDate(p.updatedAt)}</div>
+    <div class="actions">
+     <button class="btn" onclick="openProject('${p.id}')">Abrir editor ↗</button>
+     <button class="btn" onclick="renameProject('${p.id}')">Renomear</button>
+     <button class="btn delete" onclick="deleteProject('${p.id}')">Excluir</button>
+    </div>
+   </div>
+  </article>
+ `).join('');
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+ });
+}
+
+syncCurrentProject();
+readProjects();
+renderProjects();
+</script>
+</body>
+</html>
